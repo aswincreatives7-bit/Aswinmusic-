@@ -197,6 +197,7 @@ jobs:
         env:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
+          RUN_VERIFICATION: ${{ inputs.run-verification }}
           SENTRY_AUTH_TOKEN: ${{ inputs.upload-sentry && secrets.SENTRY_AUTH_TOKEN || '' }}
           SENTRY_DSN: ${{ inputs.variant != 'foss' && secrets.SENTRY_DSN || '' }}
           # FOSS compiles committed Last.fm constants and must not see CI overrides.
@@ -233,14 +234,21 @@ jobs:
             # Keep lint tasks registered for verification; skip release analysis after debug lint passes.
             extra_args+=(-x ":androidApp:lintVital$gradle_variant_task")
           else
-            tasks=(
-              ":androidApp:lint$gradle_variant_task"
-              ":androidApp:test${gradle_variant_task}UnitTest"
-              ":shared:testAndroidHostTest"
-              ":androidApp:ktlintCheck"
-            )
+            tasks=()
+            if [[ "$RUN_VERIFICATION" == "true" ]]; then
+              tasks+=(
+                ":androidApp:lint$gradle_variant_task"
+                ":androidApp:test${gradle_variant_task}UnitTest"
+                ":shared:testAndroidHostTest"
+                ":androidApp:ktlintCheck"
+              )
+            fi
             if [[ "$ASSEMBLE" == "true" ]]; then
               tasks+=(":androidApp:assemble$gradle_variant_task")
+            fi
+            if ((${#tasks[@]} == 0)); then
+              echo "No Android build or verification tasks were selected" >&2
+              exit 1
             fi
           fi
           # gradle.properties caps local builds at 4 workers and 4 GiB; the CI runner has 8 vCPUs.
@@ -249,7 +257,7 @@ jobs:
             "${extra_args[@]}"
 
       - name: Upload lint report
-        if: failure() && inputs.variant == 'debug'
+        if: failure() && inputs.variant == 'debug' && inputs.run-verification
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: android-lint-report

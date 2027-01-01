@@ -336,7 +336,7 @@ class LegacySettingsMigrationTest {
 
     @Test
     fun migrationsPreserveSavedTranslationAndDetectorModels() {
-        for (version in listOf(0, 11, 12, 14)) {
+        for (version in listOf(0, 11, 12, 14, 15)) {
             val backing = MapSettings()
             backing.putString("lyricsAiProvider", "OpenRouter")
             backing.putString("lyricsAiModel", "~google/gemini-flash-latest")
@@ -346,7 +346,7 @@ class LegacySettingsMigrationTest {
             assertEquals("OpenRouter", backing.getString("lyricsAiProvider", ""))
             assertEquals("~google/gemini-flash-latest", backing.getString("lyricsAiModel", ""))
             assertEquals("google/gemini-flash-latest", backing.getString("lyricsAiDetectorModel", ""))
-            assertEquals(14, backing.getInt("settingsMigrationVersion", 0))
+            assertEquals(15, backing.getInt("settingsMigrationVersion", 0))
         }
     }
 
@@ -366,7 +366,7 @@ class LegacySettingsMigrationTest {
             assertTrue(settings.forceBottomNavBar)
             migrateLegacySettings(backing)
             assertEquals(0.85f, backing.getFloat("density_scale_factor", 1f))
-            assertEquals(14, backing.getInt("settingsMigrationVersion", 0))
+            assertEquals(15, backing.getInt("settingsMigrationVersion", 0))
         }
     }
 
@@ -470,7 +470,7 @@ class LegacySettingsMigrationTest {
         assertEquals(PlayerThumbnailStyle.COMPACT, settings.playerThumbnailStyle)
         assertEquals(PlayerBackgroundStyle.SOLID, settings.playerBackgroundStyle)
         assertFalse(settings.enableAnimatedCovers)
-        assertEquals(14, backing.getInt("settingsMigrationVersion", 0))
+        assertEquals(15, backing.getInt("settingsMigrationVersion", 0))
     }
 
     @Test
@@ -486,7 +486,7 @@ class LegacySettingsMigrationTest {
         assertTrue(settings.enableAnimatedCovers)
         assertTrue(settings.playerCanvasEnabled)
         assertEquals(PlayerThumbnailStyle.COMPACT, settings.playerThumbnailStyle)
-        assertEquals(14, backing.getInt("settingsMigrationVersion", 0))
+        assertEquals(15, backing.getInt("settingsMigrationVersion", 0))
     }
 
     @Test
@@ -569,7 +569,7 @@ class LegacySettingsMigrationTest {
 
         assertEquals(ThemeMode.PURE_BLACK, settings.themeMode)
         assertFalse(backing.hasKey("pureBlack"))
-        assertEquals(14, backing.getInt("settingsMigrationVersion", 0))
+        assertEquals(15, backing.getInt("settingsMigrationVersion", 0))
     }
 
     @Test
@@ -767,7 +767,7 @@ class LegacySettingsMigrationTest {
 
         migrateLegacySettings(backing)
 
-        assertEquals(14, backing.getInt("settingsMigrationVersion", 0))
+        assertEquals(15, backing.getInt("settingsMigrationVersion", 0))
         assertTrue(listOf("desktopSidebarExpanded", "discordRpcAppId", "lastLibraryItemsJson").none(backing::hasKey))
         assertTrue(backing.getBoolean("enableDiscordIntegration", false))
     }
@@ -795,7 +795,7 @@ class LegacySettingsMigrationTest {
 
         migrateLegacySettings(backing)
 
-        assertEquals(14, backing.getInt("settingsMigrationVersion", 0))
+        assertEquals(15, backing.getInt("settingsMigrationVersion", 0))
         assertTrue(
             listOf(
                 "enableMusicVideos",

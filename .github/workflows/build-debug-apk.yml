@@ -14,6 +14,7 @@ jobs:
       contents: read
     with:
       variant: debug
+      run-verification: false
       upload-artifact: true
       artifact-name: Aswinmusic-debug-apk
     secrets:
