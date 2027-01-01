@@ -25,7 +25,7 @@ import com.russhwolf.settings.Settings as MultiplatformSettings
 
 private const val LEGACY_MIGRATION_VERSION_KEY = "settingsMigrationVersion"
 private const val LEGACY_VALUE_MIGRATION_VERSION = 2
-private const val LEGACY_MIGRATION_VERSION = 14
+private const val LEGACY_MIGRATION_VERSION = 15
 
 private val localeSettingKeys = setOf("appLanguage", "contentLanguage", "contentCountry")
 
@@ -340,6 +340,22 @@ internal fun migrateLegacySettings(settings: MultiplatformSettings) {
         normalizeStringSetting(settings, key) { normalizeLegacyStringSetting(key, it).takeIf { normalized -> normalized != it } }
     }
     val migrationVersion = settings.readIntOrNull(LEGACY_MIGRATION_VERSION_KEY) ?: 0
+    if (migrationVersion < LEGACY_MIGRATION_VERSION) {
+        val usesDefaultTheme =
+            settings.readBooleanOrNull("materialYouEnabled") != false &&
+                settings.readBooleanOrNull("dynamicTheme") != false &&
+                (settings.readLongOrNull("selectedThemeColor") ?: 0L) == 0L &&
+                (
+                    settings.readStringOrNull("themePaletteStyle") == ThemePaletteStyle.DYNAMIC.name ||
+                        settings.readIntOrNull("themePaletteStyle") == ThemePaletteStyle.DYNAMIC.ordinal
+                )
+        if (usesDefaultTheme) {
+            settings.putBoolean("materialYouEnabled", false)
+            settings.putBoolean("dynamicTheme", false)
+            settings.putLong("selectedThemeColor", 0xFFFF008CL)
+            settings.putString("themePaletteStyle", ThemePaletteStyle.TONAL_SPOT.name)
+        }
+    }
     if (migrationVersion < LEGACY_MIGRATION_VERSION) removedUnusedSettingsKeys.forEach(settings::remove)
     if (migrationVersion in 11 until LEGACY_MIGRATION_VERSION) restoreCanvasToggle(settings)
     if (migrationVersion == 11) {
